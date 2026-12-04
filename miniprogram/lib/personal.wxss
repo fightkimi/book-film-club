@@ -203,8 +203,8 @@ button[disabled] {
 }
 .personal-cover {
   flex: none;
-  width: 92rpx;
-  height: 132rpx;
+  width: 92px;
+  height: 138px;
   background: var(--personal-soft);
 }
 .personal-row-main {

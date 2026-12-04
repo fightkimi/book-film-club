@@ -1,3 +1,36 @@
-<view class="page {{!cycle && selectedIds.length?'with-dock':''}}"><view class="eyebrow">为这次活动挑选作品</view><view class="title">{{theme.title}}</view><option-picker title="作品类型" range="{{kinds}}" value="{{kindIndex}}" data-field="kindIndex" bindchange="change"><view class="picker">{{kinds[kindIndex]}}</view></option-picker><option-picker wx:if="{{kindIndex!==1}}" title="片长" range="{{durations}}" value="{{minutesIndex}}" data-field="minutesIndex" bindchange="change"><view class="picker">{{durations[minutesIndex]}}</view></option-picker><view class="label">这次想看什么</view><input class="field" value="{{mood}}" data-field="mood" bindinput="change" maxlength="300" placeholder="轻松一些，希望看完有话聊"/><view class="check"><switch color="#252525" checked="{{exclude}}" data-field="exclude" bindchange="change"/><text>排除我已读完 / 看完的作品</text></view><view wx:if="{{minutesIndex>0 && kindIndex!==1}}" class="muted">片长未知的电影不在结果中</view><view class="actions"><button bindtap="search" loading="{{busy}}" disabled="{{busy}}">查找作品</button><button class="secondary" bindtap="generate" disabled="{{busy||!services.ai||!rows||!rows.length}}">AI 帮我挑选</button></view><view wx:if="{{rows}}" class="muted">{{aiResult?'AI 推荐草稿，供你判断。':'待选作品'}}</view><view wx:for="{{rows}}" wx:key="id" class="card"><view class="row" data-page="work" data-id="{{item.id}}" bindtap="open"><image class="list-cover" src="{{item.coverUrl}}" mode="aspectFit" lazy-load="{{index > 3}}"/><view class="grow"><view class="card-title">{{item.title}}</view><view class="muted">{{item.creator}}</view></view></view><view>{{item.reason}}</view><view class="muted">{{item.caveat}}</view><button wx:if="{{cycle}}" class="secondary" data-id="{{item.id}}" bindtap="nominate" disabled="{{busy}}">提名到本期</button><button wx:elif="{{canStartActivity}}" class="secondary" data-id="{{item.id}}" bindtap="select">{{item.selected?'已选入本次活动':'选入本次活动'}}</button></view><view wx:if="{{rows&&rows.length===0}}" class="empty">没有合适结果，试着放宽筛选或补充片库。</view><button class="quiet" bindtap="add">搜索并补充作品</button><view wx:if="{{notice}}" class="notice">{{notice}}</view><view wx:if="{{error}}" class="error">{{error}}</view></view>
+<view class="page {{!cycle && selectedIds.length?'with-dock':''}}">
+  <view class="eyebrow">为这次活动挑选作品</view>
+  <view class="title">{{theme.title}}</view>
+  <option-picker title="作品类型" range="{{kinds}}" value="{{kindIndex}}" data-field="kindIndex" bindchange="change"><view class="picker">{{kinds[kindIndex]}}</view></option-picker>
+  <option-picker wx:if="{{kindIndex!==1}}" title="片长" range="{{durations}}" value="{{minutesIndex}}" data-field="minutesIndex" bindchange="change"><view class="picker">{{durations[minutesIndex]}}</view></option-picker>
+  <view class="label">这次想看什么（AI 推荐参考）</view>
+  <input class="field" value="{{mood}}" data-field="mood" bindinput="change" maxlength="300" placeholder="例如：想聊聊勇气与选择"/>
+  <view class="check"><switch color="#252525" checked="{{exclude}}" data-field="exclude" bindchange="change"/><text>AI 推荐时排除我已读完 / 看完的作品</text></view>
+  <view wx:if="{{minutesIndex>0 && kindIndex!==1}}" class="muted">片长未知的电影不会进入 AI 推荐</view>
+  <button class="secondary" bindtap="generate" loading="{{busy && !nominatingId}}" disabled="{{busy||!services.ai}}">AI 帮我挑选</button>
 
+  <view wx:if="{{rows}}" class="muted ai-result-label">AI 推荐结果（供你判断）</view>
+  <view wx:for="{{rows}}" wx:key="id" class="card">
+    <view class="row" data-page="work" data-id="{{item.id}}" bindtap="open"><image class="list-cover" src="{{item.coverUrl}}" mode="aspectFit" lazy-load="{{index > 3}}"/><view class="grow"><view class="card-title">{{item.title}}</view><view class="muted">{{item.creator}}</view></view></view>
+    <view>{{item.reason}}</view><view wx:if="{{item.caveat}}" class="muted">{{item.caveat}}</view>
+    <button wx:if="{{cycle}}" class="secondary" data-id="{{item.id}}" bindtap="nominate" loading="{{nominatingId===item.id}}" disabled="{{item.nominated || nominatingId===item.id}}">{{item.nominated?'√ 已提名':'提名到本期'}}</button>
+    <button wx:elif="{{canStartActivity}}" class="secondary" data-id="{{item.id}}" bindtap="select">{{item.selected?'已选入本次活动':'选入本次活动'}}</button>
+  </view>
+  <view wx:if="{{rows && !rows.length}}" class="empty">暂时没有 AI 推荐结果，可以从下方书影资料库中挑选。</view>
+
+  <view class="section-title library-pick-heading">从书影资料库中挑选</view>
+  <input class="field" value="{{libraryQuery}}" bindinput="searchLibrary" maxlength="160" placeholder="搜索书名、片名、作者或导演"/>
+  <view class="muted library-pick-count">{{libraryQuery?'找到':'共'}} {{libraryCount}} 部可选作品</view>
+  <view wx:if="{{libraryError}}" class="notice">{{libraryError}} <text bindtap="retryMovies">重试</text></view>
+  <view wx:for="{{libraryRows}}" wx:key="id" class="card library-pick-card">
+    <view class="row" data-id="{{item.id}}" bindtap="openLibrary"><image wx:if="{{item.image}}" class="list-cover" src="{{item.coverUrl}}" mode="aspectFit" lazy-load="{{index > 3}}"/><view wx:else class="list-cover no-cover">{{item.title}}</view><view class="grow"><view class="card-title">{{item.title}}</view><view class="muted">{{item.kindLabel}}{{item.creator?'　'+item.creator:''}}</view><view wx:if="{{item.metadataHint}}" class="muted">{{item.metadataHint}}</view></view></view>
+    <button wx:if="{{cycle}}" class="secondary" data-id="{{item.id}}" catchtap="nominateLibrary" loading="{{nominatingId===item.id}}" disabled="{{item.nominated || nominatingId===item.id}}">{{item.nominated?'√ 已提名':'提名到本期'}}</button>
+    <button wx:elif="{{canStartActivity}}" class="secondary" data-id="{{item.id}}" catchtap="selectLibrary">{{item.selected?'已选入本次活动':'选入本次活动'}}</button>
+  </view>
+  <view wx:if="{{!libraryRows.length && !libraryError}}" class="empty">{{libraryQuery?'没有找到匹配作品':'书影资料库暂时没有可选作品'}}</view>
+  <button wx:if="{{libraryRows.length < libraryCount}}" class="quiet" bindtap="moreWorks">查看更多作品</button>
+  <button class="quiet" bindtap="add">搜索并补充书影资料</button>
+  <view wx:if="{{notice}}" class="notice">{{notice}}</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+</view>
 <view wx:if="{{!cycle && canStartActivity && selectedIds.length}}" class="dock"><button bindtap="createActivity">带上 {{selectedIds.length}} 部作品，发起活动</button></view>

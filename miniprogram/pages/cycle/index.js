@@ -34,6 +34,7 @@ C.define({
           }),
         ),
       nominations: c.nominations
+        .filter((id) => !c.works.some((work) => work.id === id))
         .map((id) => state.works.find((w) => w.id === id))
         .filter(Boolean)
         .map((w) =>

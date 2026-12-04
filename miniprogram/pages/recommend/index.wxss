@@ -1,1 +1,7 @@
 
+.library-pick-heading { margin-top: 38rpx; }
+.library-pick-count { margin: 14rpx 0; }
+.library-pick-card { border-top: 0; border-bottom: 1rpx solid #ddd; padding: 22rpx 0; }
+.library-pick-card .row { align-items: flex-start; }
+.library-pick-card button { margin-top: 14rpx; }
+.ai-result-label { margin: 22rpx 0 0; }

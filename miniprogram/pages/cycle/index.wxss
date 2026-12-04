@@ -1,1 +1,14 @@
 
+.nomination-card { padding: 22rpx 0; }
+.nomination-summary { align-items: flex-start; }
+.nomination-description {
+  display: -webkit-box;
+  margin: 18rpx 0 14rpx;
+  overflow: hidden;
+  color: #555;
+  font-size: 25rpx;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.nomination-vote { width: auto; min-width: 190rpx; margin-left: auto; }

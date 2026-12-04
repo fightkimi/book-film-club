@@ -63,6 +63,39 @@
 .topic text {
   display: block;
 }
+.topic-replies {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9rpx;
+  margin-top: 14rpx;
+  color: #888;
+  font-size: 24rpx;
+  line-height: 1;
+}
+.topic .topic-replies text {
+  display: block;
+}
+.reply-bubble-icon {
+  position: relative;
+  box-sizing: border-box;
+  width: 26rpx;
+  height: 22rpx;
+  border: 2rpx solid currentColor;
+  border-radius: 7rpx;
+}
+.reply-bubble-icon::after {
+  position: absolute;
+  right: 4rpx;
+  bottom: -5rpx;
+  width: 6rpx;
+  height: 6rpx;
+  border-right: 2rpx solid currentColor;
+  border-bottom: 2rpx solid currentColor;
+  background: #fff;
+  content: "";
+  transform: skewY(35deg);
+}
 .store-form button,
 .store-form navigator,
 .entry-link {
